@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BlastTag — датчик вибухової хвилі</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: тверезий інженерний паспорт виробу для журі, без пафосу.
+   IDEA: бирка польового спорядження — оливкове поле, шильдик з характеристиками, сигнальні кольори рівнів.
+   PICTURE: великий рендер пристрою в першому екрані, далі рознесений вигляд з підписами.
+   COLOUR and TYPE: олива #3d4a31 домінує, пісок #efebe0 тло, сигнальний жовтий/червоний як акцент; Barlow Condensed + Inter.
+   LAYOUT: оливкова смуга з назвою і рендером, шильдик цифр, далі розділи зі змістом, відповіді форми з копіюванням. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#efebe0,#14170f);--card:light-dark(#fbf9f3,#1d2117);--ink:light-dark(#1c2016,#e8e6dc);--mute:light-dark(#5b6150,#a5a996);
+ --ol:light-dark(#3d4a31,#2a3322);--olink:#f2efe4;--line:light-dark(#d6d0bf,#343a2b);--y:#e3a900;--r:#c8372d;--g:#3c9a4e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.58 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(36px,5.4vw,56px)}h2{font-size:clamp(28px,3.4vw,40px)}h3{font-size:22px;font-weight:600}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--ol);color:var(--olink)}
+.top .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,48px);align-items:center}
+.top p{color:#d9dccb;max-width:60ch;font-size:17px}
+.top img{width:100%;border-radius:14px;display:block;box-shadow:0 20px 50px #0005}
+.plate{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#ffffff30;border:1px solid #ffffff30;border-radius:10px;overflow:hidden;margin-top:24px}
+.plate div{background:var(--ol);padding:12px 14px}.plate b{display:block;font:700 clamp(22px,2.6vw,30px)/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.plate span{font-size:13px;color:#c9cdb9}
+nav.scroll{display:flex;gap:6px;white-space:nowrap;padding:10px max(5vw,16px);background:var(--card);border-bottom:1px solid var(--line)}
+nav.scroll a{color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:8px;font-size:14px;font-weight:500}
+nav.scroll a:hover{background:var(--bg)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.lv div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-1px;box-shadow:0 0 0 3px #0000000d}
+ol.steps{padding-left:1.3em}ol.steps li{margin:.45em 0}
+figure{margin:0}figure img{width:100%;display:block;border-radius:12px;border:1px solid var(--line);background:#cfd0cc}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--card);border-radius:10px;overflow:hidden}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.tot td{font-weight:600;border-bottom:0}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0}
+.qh{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.qh h3{margin:0}
+.q .a{white-space:pre-wrap}
+button.cp{font:600 14px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.cp:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+button.cp.ok{background:var(--g);color:#fff;border-color:var(--g)}
+.note{font-size:14px;color:var(--mute)}
+.chk{list-style:none;padding:0}.chk li::before{content:"☑ ";color:var(--g)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:14px}html{scroll-padding-top:72px}
+@media(max-width:900px){.top .grid,.two{grid-template-columns:minmax(0,1fr)}.plate{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.lv,.gal{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.top img{animation:rise .7s ease-out both}@keyframes rise{from{opacity:0;transform:translateY(14px)}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top"><div class="wrap grid">
+ <div>
+  <h1>BlastTag: датчик вибухової хвилі на шолом за $59</h1>
+  <p>Коробочка на рейку шолома сама прокидається від ударної хвилі, вимірює її силу і світиться жовтим або червоним, коли бійцю потрібен огляд медика. Відкрита альтернатива американському Blast Gauge, яку можна зібрати в Україні.</p>
+  <div class="plate">
+   <div><b>52×38×17 мм</b><span>корпус, ~45 г</span></div>
+   <div><b>$59</b><span>компоненти на 1 шт.</span></div>
+   <div><b>20 кГц</b><span>запис хвилі тиску</span></div>
+   <div><b>±2%</b><span>пік у симуляції</span></div>
+  </div>
+ </div>
+ <figure><img src="hero.jpg" alt="Рендер зібраного датчика BlastTag в оливковому корпусі з портом тиску, кнопкою і зеленим індикатором"></figure>
+</div></header>
+
+<nav class="scroll" aria-label="Розділи">
+ <a href="#problem">Проблема</a><a href="#how">Як працює</a><a href="#model">3D-модель</a><a href="#algo">Алгоритм</a><a href="#bom">Компоненти і бюджет</a><a href="#pitch">Пітч</a><a href="#files">Файли</a>
+</nav>
+
+<section class="band" id="problem"><div class="wrap two">
+ <div>
+  <h2>Контузію не видно, поки не стане пізно</h2>
+  <p>Легка черепно-мозкова травма від вибухової хвилі накопичується: боєць після обстрілу каже «я в нормі», а за тижні з'являються головний біль, проблеми з пам'яттю і сном. Медик не знає, якою була хвиля і скільки таких вибухів людина пережила.</p>
+  <p>За даними США, з 2000 до 2016 року ЧМТ отримали близько 348 тис. військових; 82% з них легкі, і 80% легких спричинені вибухами. З 2024 року Міноборони США використовує тимчасовий безпековий поріг <b>4 psi (27,6 кПа)</b>.</p>
+ </div>
+ <div>
+  <h2>Готове рішення не доходить до бійця</h2>
+  <p>Blast Gauge (США) продається комплектами під запит, через експортні процедури. BlastTag робить те саме з доступних компонентів, з відкритим кодом і 3D-друкованим корпусом.</p>
+  <p><b>Кому допоможе:</b> піхоті, артилеристам і мінометникам, саперам і піротехнікам ДСНС, операторам дронів біля передової, бойовим медикам і реабілітологам.</p>
+ </div>
+</div></section>
+
+<section class="band" id="how" style="background:var(--card)"><div class="wrap">
+ <h2>Як працює</h2>
+ <div class="lv">
+  <div><span class="dot" style="background:var(--g)"></span><b>Зелений</b><br>подій немає або хвиля слабша за 4 psi</div>
+  <div><span class="dot" style="background:var(--y)"></span><b>Жовтий</b><br>пік понад 4 psi або удар понад 15 g: огляд медика</div>
+  <div><span class="dot" style="background:var(--r)"></span><b>Червоний</b><br>понад 10 psi або 3 жовті за добу: обов'язковий огляд</div>
+ </div>
+ <ol class="steps">
+  <li>Порт тиску на кришці захищений сталевою сіткою і мембраною ePTFE. Під ним швидкий датчик NXP MPXH6400A, поруч п'єзо-диск під тонким вікном корпусу.</li>
+  <li>АЦП через DMA весь час пише тиск 20 000 разів на секунду в кільцевий буфер, а процесор nRF52840 спить. Фронт хвилі за мікросекунди будить його через компаратор, і в журнал іде 20 мс до і 80 мс після вибуху.</li>
+  <li>Алгоритм компенсує інерцію дешевого датчика і підганяє фізичну модель хвилі, отримуючи пік, імпульс і тривалість.</li>
+  <li>Акселерометр XIAO Sense (до 16 g) фіксує удар по голові; атмосферний тиск міряє той самий швидкий датчик між подіями.</li>
+  <li>Подія пишеться у флеш, рівень показує світловод і дублює вібромотор.</li>
+  <li>Медик вмикає Bluetooth кнопкою на 2 с і читає журнал з телефона. За замовчуванням радіо вимкнене, щоб не світитися в ефірі.</li>
+ </ol>
+ <p class="note">Пороги налаштовуються з телефона і мають бути погоджені з медиками. BlastTag підказує «покажись лікарю», а не ставить діагноз.</p>
+</div></section>
+
+<section class="band" id="model"><div class="wrap">
+ <h2>3D-модель: 46 деталей, складання знизу вгору</h2>
+ <figure><img src="exploded.jpg" alt="Рознесений вигляд BlastTag з підписами деталей: адаптер ARC, основа, вібромотор, термовставки, акумулятор, плата з датчиками, ущільнювач, муфта, сітка і мембрана, п'єзо-диск, кнопка, світловод, кришка, гвинти"><figcaption>Параметрична модель у CadQuery, рендер у Blender. Корпус друкується з PETG, ущільнювач і кнопка з TPU, кріплення на «ластівчин хвіст» з адаптерами під рейку ARC, липучку чи стропу.</figcaption></figure>
+ <div class="gal">
+  <figure><img src="cutaway.jpg" alt="Розріз корпусу: плата з датчиками над акумулятором, порт тиску в кришці"><figcaption>Розріз: плата-носій над акумулятором, порт тиску веде прямо до штуцера датчика через силіконову муфту.</figcaption></figure>
+  <figure><img src="helmet.jpg" alt="BlastTag на боковій рейці умовного шолома високого крою"><figcaption>На боковій рейці шолома (шолом умовний, для масштабу). Профіль адаптера ARC звіримо з реальним шоломом.</figcaption></figure>
+ </div>
+</div></section>
+
+<section class="band" id="algo" style="background:var(--card)"><div class="wrap">
+ <h2>Дешевий датчик показує втричі менше. Ми це виправляємо</h2>
+ <p>Датчик тиску за $25 має інерцію близько 1 мс, а позитивна фаза хвилі триває 2–4 мс, тож сирий пік занижений на 50–66%. Прошивка спершу компенсує інерцію в реальному часі, а після події підганяє модель хвилі Фрідлендера.</p>
+ <figure><img src="simulation.jpg" alt="Три графіки: справжня хвиля, сирий сенсор, корекція в реальному часі і підгонка моделі для 12, 35 і 90 кПа"></figure>
+ <div class="scroll" style="margin-top:16px"><table class="stack">
+  <thead><tr><th>Справжній пік</th><th>Сирий сенсор</th><th>Етап 1: корекція</th><th>Етап 2: модель</th></tr></thead>
+  <tbody>
+   <tr><td>12 кПа</td><td class="n">6,1 (−49%)</td><td class="n">13,3 (+11%)</td><td class="n">12,2 (+1,6%)</td></tr>
+   <tr><td>35 кПа</td><td class="n">15,0 (−57%)</td><td class="n">33,2 (−5%)</td><td class="n">35,2 (+0,6%)</td></tr>
+   <tr><td>90 кПа</td><td class="n">31,0 (−66%)</td><td class="n">81,4 (−10%)</td><td class="n">89,2 (−0,9%)</td></tr>
+  </tbody></table></div>
+ <p class="note">Симуляція: 20 кГц, 12 біт, шум 0,3 кПа, ідеальні хвилі. Реальну точність визначимо калібруванням на саморобній ударній трубі і тестом із саперами. Ядро алгоритму на C++ проходить автотести на ПК.</p>
+</div></section>
+
+<div id="qs" hidden></div>
+
+<section class="band" id="bom" style="background:var(--card)"><div class="wrap">
+ <h2>Компоненти: $59 за пристрій</h2>
+ <div class="scroll"><table class="stack" id="bomt"><thead><tr><th>Компонент</th><th>Модель</th><th>Навіщо</th><th>USD</th></tr></thead><tbody></tbody></table></div>
+ <p class="note">Роздрібні ціни (AliExpress, DigiKey, JLCPCB), грудень 2026, орієнтовно; без доставки.</p>
+ <h3 style="margin-top:28px">Бюджет MVP: близько $247 (категорія «до $250»)</h3>
+ <div class="scroll"><table class="stack"><thead><tr><th>Стаття</th><th>USD</th></tr></thead><tbody>
+  <tr><td>3 прототипи × $59</td><td class="n">177</td></tr>
+  <tr><td>Калібрувальна ударна труба: ПВХ-труба, фланці, мембрани, насос з манометром</td><td class="n">40</td></tr>
+  <tr><td>Пластик PETG і TPU на ітерації корпусу</td><td class="n">10</td></tr>
+  <tr><td>Запасні компоненти і доставка</td><td class="n">20</td></tr>
+  <tr class="tot"><td>Разом</td><td class="n">247</td></tr>
+ </tbody></table></div>
+</div></section>
+
+<section class="band" id="pitch"><div class="wrap two">
+ <div>
+  <h2>Пітч на 30 секунд</h2>
+  <div class="q"><div class="qh"><h3>Текст</h3></div>
+  <div class="a" id="p30">Контузія — невидима травма війни. Боєць після обстрілу каже «я в нормі», а медик не знає, наскільки сильною була хвиля і скільки таких вибухів людина пережила. Американський Blast Gauge вирішує це, але до українського бійця він не доходить. Ми зробили BlastTag: коробочку на рейку шолома за $59 компонентів, яка сама прокидається від ударної хвилі, вимірює її і світиться жовтим або червоним, коли потрібен огляд. Наш алгоритм компенсує інерцію дешевого датчика: у симуляції похибка піку близько 2% замість заниження втричі.</div></div>
+ </div>
+ <div>
+  <h2>Питання журі</h2>
+  <p><b>Чи це медичний виріб?</b> Ні, це первинний скринінг: «покажись медику», без діагнозу.</p>
+  <p><b>Як перевірите точність?</b> Ударна труба з мембраною, що рветься при відомому тиску, потім тест із саперами поруч з еталонним датчиком.</p>
+  <p><b>Батарея?</b> MVP: близько 1,5 доби безперервного запису від 400 мА·год, зарядка USB-C. Версія 2 з економнішим сенсором: місяці.</p>
+  <p><b>Хвиля з іншого боку?</b> Версія 2: 2–3 датчики (шолом, плече, груди), телефон об'єднує дані.</p>
+ </div>
+</div></section>
+
+<section class="band" id="files" style="background:var(--card)"><div class="wrap">
+ <h2>Що вже готово</h2>
+ <ul class="chk">
+  <li>Параметрична модель CadQuery і STEP-збірка (46 деталей)</li>
+  <li>STL для друку: основа, кришка, ущільнювач, кнопка, адаптер ARC, плита під липучку</li>
+  <li>Скрипти рендерів Blender: зібраний, рознесений, розріз, на шоломі</li>
+  <li>Каркас прошивки для XIAO nRF52840 і ядро аналізу з автотестами</li>
+  <li>Симуляція вимірювального тракту на Python</li>
+ </ul>
+ <p>Наступні кроки: розвести плату-носій, замовити компоненти, зібрати ударну трубу, перший прототип за 2–3 тижні після фінансування.</p>
+</div></section>
+
+<script>
+{
+const Q=[
+ ["Назва стартапу","BlastTag — дешевий датчик вибухової хвилі для шолома"],
+ ["Напрям (галочки)","Електроніка та розумні пристрої\nПрограмування\n3D-моделювання / друк\nІнженерія / механіка"],
+ ["Яку проблему вирішує і кому допоможе",`Контузія (легка черепно-мозкова травма від вибухової хвилі) — одна з найчастіших травм на війні, і вона невидима. Боєць після обстрілу часто каже «я в нормі», а через тижні з'являються головний біль, проблеми з пам'яттю, сном і концентрацією. Медик не має об'єктивних даних: хто був ближче до розриву, яким був тиск, скільки таких вибухів людина пережила за добу чи за місяць. За даними США, з 2000 до 2016 року ЧМТ отримали близько 348 тис. військових, 82% з них легкі, і 80% легких — саме від вибухів. З 2024 року Міноборони США використовує безпековий поріг 4 psi (27,6 кПа) надлишкового тиску.
+
+Готові прилади існують (американський Blast Gauge), але вони продаються лише під запит, комплектами, через експортні процедури, і до українського бійця масово не потрапляють.
+
+BlastTag — це коробочка 52×38×17 мм і близько 45 г, яка кріпиться на рейку шолома, сама «прокидається» від ударної хвилі, вимірює її силу і загоряється жовтим або червоним, якщо людині потрібен огляд. Собівартість компонентів близько $59, все відкрите і може збиратися в Україні.
+
+Кому допоможе: піхоті, артилеристам і мінометникам (вони отримують сотні «своїх» хвиль від пострілів), саперам і піротехнікам ДСНС, операторам дронів біля передової, бойовим медикам і лікарям-реабілітологам, які отримають журнал подій кожного бійця.`],
+ ["Як працює ваша ідея",`1. На кришці є порт тиску, захищений сталевою сіткою і водонепроникною мембраною. Під ним стоїть швидкий датчик тиску NXP MPXH6400A, а поруч — п'єзо-диск під тонким вікном корпусу.
+2. Фронт ударної хвилі за мікросекунди генерує напругу на п'єзо-диску, і вона через компаратор будить мікроконтролер nRF52840. Тим часом АЦП безперервно пише сигнал тиску 20 000 разів на секунду в кільцевий буфер, тож зберігається і 20 мс «до», і 80 мс «після» вибуху.
+3. Головна інженерна задача: дешеві датчики тиску «повільні» (інерція ~1 мс) і без обробки показують утричі менший пік. Ми написали алгоритм, який компенсує інерцію датчика і підганяє фізичну модель хвилі (форма Фрідлендера). У симуляції сирий датчик показує 31 кПа замість 90, а після нашої обробки — 89 кПа (похибка близько 1–2%).
+4. Вбудований у плату XIAO Sense акселерометр (до 16 g) одночасно фіксує удар по голові, а атмосферний тиск для компенсації швидкий датчик сам міряє в паузах між подіями, тож окремий барометр не потрібен.
+5. Прилад рахує пік тиску, імпульс, тривалість і прискорення, записує подію у флеш-пам'ять (тисячі подій) і показує рівень: зелений — норма, жовтий — понад 4 psi (огляд медика), червоний — понад 10 psi або 3 жовті події за добу (обов'язковий огляд). Вібромотор дублює сигнал у шумі.
+6. Медик або командир вмикає Bluetooth кнопкою на 2 секунди і бачить на телефоні журнал: час, тиск, кількість вибухів за добу, і може експортувати звіт. Bluetooth вимкнений за замовчуванням, щоб пристрій не «світився» в ефірі.
+7. Корпус друкуємо на 3D-принтері з PETG з TPU-ущільнювачем. Кріплення — «ластівчин хвіст» з адаптерами: на рейку ARC шолома, на липучку або на стропу бронежилета.`],
+ ["Стадія проєкту","3D-модель / схема / код"],
+ ["Що вам потрібно для реалізації",`- Кошти на компоненти для 3 прототипів, виготовлення плат і стенд для калібрування (саморобна ударна труба з ПВХ-труби з мембраною, яка розривається при відомому тиску).
+- Консультацію невролога або військового медика щодо порогів і формату звіту для лікаря.
+- Можливість перевірити прилад на справжніх вибухах разом із саперами або на полігоні (порівняти з еталонним датчиком).
+- Ментора з електроніки для перевірки схеми плати.`],
+ ["Бюджет","до $250"]
+];
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.getElementById('qs').innerHTML=Q.map((q,i)=>`<div class="q"><div class="qh"><h3>${esc(q[0])}</h3><button class="cp" data-t="q${i}">Копіювати</button></div><div class="a" id="q${i}">${esc(q[1])}</div></div>`).join('');
+const B=[["Мікроконтролер з BLE і зарядкою","Seeed XIAO nRF52840 Sense","Обробка, журнал 2 МБ, Bluetooth",16],["Швидкий датчик тиску","NXP MPXH6400A","Форма і пік хвилі, 20 кГц",25],["П'єзо-диск 12 мм","керамічний","Миттєве пробудження",0.5],["Підвищувач 5 В","TPS61023 + дросель","Живлення датчика тиску",2],["ОП і пасивні","MCP6001, R/C 0603","Буфер п'єзо, фільтр АЦП",2],["RGB-світлодіод і світловод","3528","Індикатор рівня",0.5],["Вібромотор 8 мм","монетний 3 В","Сповіщення в шумі",1],["Кнопка","6×6 мм","Статус, Bluetooth",0.3],["Акумулятор Li-Po","502535, 400 мА·год","~1,5 доби запису",4],["Роз'єм JST-PH","2 pin","Акумулятор",0.3],["Плата-носій","2 шари, JLCPCB","Збирає датчики",4],["Захист порту","сітка 316 + ePTFE","Пил, вода, осколки",1.5],["Кріплення","вставки і гвинти M2 ×4","Складання",1],["Пластик","PETG 25 г, TPU 3 г","Корпус, адаптер",1]];
+const tb=document.querySelector('#bomt tbody');
+const tot=B.reduce((s,r)=>s+r[3],0);
+tb.innerHTML=B.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td class="n">${r[3].toFixed(2)}</td></tr>`).join('')+`<tr class="tot"><td>Разом</td><td></td><td></td><td class="n">${tot.toFixed(2)}</td></tr>`;
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button.cp');if(!b)return;
+ const t=document.getElementById(b.dataset.t)?.textContent||'';
+ try{await navigator.clipboard.writeText(t);b.textContent='Скопійовано';b.classList.add('ok')}
+ catch(err){const r=document.createRange();r.selectNodeContents(document.getElementById(b.dataset.t));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Виділено, натисніть Ctrl+C'}
+ setTimeout(()=>{b.textContent='Копіювати';b.classList.remove('ok')},2200);
+});
+}
+</script>
+</body>
+</html>

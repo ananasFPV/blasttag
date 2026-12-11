@@ -1,0 +1,398 @@
+{
+ "base": {
+  "color": [
+   0.18,
+   0.22,
+   0.16
+  ],
+  "material": "matte",
+  "explode": 0
+ },
+ "lid": {
+  "color": [
+   0.18,
+   0.22,
+   0.16
+  ],
+  "material": "matte",
+  "explode": 64
+ },
+ "gasket": {
+  "color": [
+   0.85,
+   0.35,
+   0.08
+  ],
+  "material": "rubber",
+  "explode": 40
+ },
+ "pcb": {
+  "color": [
+   0.05,
+   0.3,
+   0.16
+  ],
+  "material": "pcb",
+  "explode": 30
+ },
+ "xiao_pcb": {
+  "color": [
+   0.08,
+   0.08,
+   0.1
+  ],
+  "material": "pcb",
+  "explode": 30
+ },
+ "xiao_shield": {
+  "color": [
+   0.8,
+   0.8,
+   0.82
+  ],
+  "material": "metal",
+  "explode": 30
+ },
+ "xiao_usb": {
+  "color": [
+   0.8,
+   0.8,
+   0.82
+  ],
+  "material": "metal",
+  "explode": 30
+ },
+ "xiao_chip": {
+  "color": [
+   0.05,
+   0.05,
+   0.05
+  ],
+  "material": "plastic",
+  "explode": 30
+ },
+ "xiao_rf": {
+  "color": [
+   0.75,
+   0.6,
+   0.3
+  ],
+  "material": "plastic",
+  "explode": 30
+ },
+ "mpxh_body": {
+  "color": [
+   0.06,
+   0.06,
+   0.06
+  ],
+  "material": "plastic",
+  "explode": 30
+ },
+ "mpxh_port": {
+  "color": [
+   0.06,
+   0.06,
+   0.06
+  ],
+  "material": "plastic",
+  "explode": 30
+ },
+ "sleeve": {
+  "color": [
+   0.8,
+   0.12,
+   0.1
+  ],
+  "material": "rubber",
+  "explode": 46
+ },
+ "boost_ic": {
+  "color": [
+   0.06,
+   0.06,
+   0.06
+  ],
+  "material": "plastic",
+  "explode": 30
+ },
+ "inductor": {
+  "color": [
+   0.15,
+   0.15,
+   0.15
+  ],
+  "material": "plastic",
+  "explode": 30
+ },
+ "opamp": {
+  "color": [
+   0.06,
+   0.06,
+   0.06
+  ],
+  "material": "plastic",
+  "explode": 30
+ },
+ "lpcomp_rc": {
+  "color": [
+   0.55,
+   0.45,
+   0.3
+  ],
+  "material": "plastic",
+  "explode": 30
+ },
+ "cap0": {
+  "color": [
+   0.65,
+   0.55,
+   0.35
+  ],
+  "material": "plastic",
+  "explode": 30
+ },
+ "cap1": {
+  "color": [
+   0.65,
+   0.55,
+   0.35
+  ],
+  "material": "plastic",
+  "explode": 30
+ },
+ "cap2": {
+  "color": [
+   0.65,
+   0.55,
+   0.35
+  ],
+  "material": "plastic",
+  "explode": 30
+ },
+ "cap3": {
+  "color": [
+   0.65,
+   0.55,
+   0.35
+  ],
+  "material": "plastic",
+  "explode": 30
+ },
+ "cap4": {
+  "color": [
+   0.65,
+   0.55,
+   0.35
+  ],
+  "material": "plastic",
+  "explode": 30
+ },
+ "cap5": {
+  "color": [
+   0.65,
+   0.55,
+   0.35
+  ],
+  "material": "plastic",
+  "explode": 30
+ },
+ "tact_sw": {
+  "color": [
+   0.12,
+   0.12,
+   0.12
+  ],
+  "material": "plastic",
+  "explode": 30
+ },
+ "tact_act": {
+  "color": [
+   0.1,
+   0.1,
+   0.1
+  ],
+  "material": "plastic",
+  "explode": 30
+ },
+ "led": {
+  "color": [
+   0.95,
+   0.95,
+   0.95
+  ],
+  "material": "plastic",
+  "explode": 30
+ },
+ "jst_bat": {
+  "color": [
+   0.95,
+   0.93,
+   0.88
+  ],
+  "material": "plastic",
+  "explode": 30
+ },
+ "swd_pads": {
+  "color": [
+   0.85,
+   0.7,
+   0.3
+  ],
+  "material": "metal",
+  "explode": 30
+ },
+ "mesh": {
+  "color": [
+   0.75,
+   0.76,
+   0.78
+  ],
+  "material": "metal",
+  "explode": 50
+ },
+ "membrane": {
+  "color": [
+   0.97,
+   0.97,
+   0.97
+  ],
+  "material": "cloth",
+  "explode": 53
+ },
+ "piezo_brass": {
+  "color": [
+   0.8,
+   0.62,
+   0.28
+  ],
+  "material": "metal",
+  "explode": 50
+ },
+ "piezo_ceramic": {
+  "color": [
+   0.92,
+   0.92,
+   0.9
+  ],
+  "material": "metal",
+  "explode": 50
+ },
+ "lightpipe": {
+  "color": [
+   0.75,
+   1.0,
+   0.8
+  ],
+  "material": "glass",
+  "explode": 50
+ },
+ "button": {
+  "color": [
+   0.85,
+   0.35,
+   0.08
+  ],
+  "material": "rubber",
+  "explode": 52
+ },
+ "battery": {
+  "color": [
+   0.1,
+   0.3,
+   0.65
+  ],
+  "material": "wrap",
+  "explode": 16
+ },
+ "motor": {
+  "color": [
+   0.78,
+   0.78,
+   0.8
+  ],
+  "material": "metal",
+  "explode": 9
+ },
+ "insert0": {
+  "color": [
+   0.85,
+   0.65,
+   0.25
+  ],
+  "material": "brass",
+  "explode": 14
+ },
+ "screw0": {
+  "color": [
+   0.12,
+   0.12,
+   0.13
+  ],
+  "material": "metal",
+  "explode": 84
+ },
+ "insert1": {
+  "color": [
+   0.85,
+   0.65,
+   0.25
+  ],
+  "material": "brass",
+  "explode": 14
+ },
+ "screw1": {
+  "color": [
+   0.12,
+   0.12,
+   0.13
+  ],
+  "material": "metal",
+  "explode": 84
+ },
+ "insert2": {
+  "color": [
+   0.85,
+   0.65,
+   0.25
+  ],
+  "material": "brass",
+  "explode": 14
+ },
+ "screw2": {
+  "color": [
+   0.12,
+   0.12,
+   0.13
+  ],
+  "material": "metal",
+  "explode": 84
+ },
+ "insert3": {
+  "color": [
+   0.85,
+   0.65,
+   0.25
+  ],
+  "material": "brass",
+  "explode": 14
+ },
+ "screw3": {
+  "color": [
+   0.12,
+   0.12,
+   0.13
+  ],
+  "material": "metal",
+  "explode": 84
+ },
+ "arc_adapter": {
+  "color": [
+   0.1,
+   0.1,
+   0.11
+  ],
+  "material": "matte",
+  "explode": -26
+ }
+}
